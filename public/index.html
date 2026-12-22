@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.5" />
   <title>NIR AI : CODE TESTER — Real-Time Code Intelligence & Testing Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@300;400;500;700&display=swap');
     body { font-family: 'Red Hat Mono', monospace; background: #0f1117; color: #f3f4f6; }
-    .glass-card { background: rgba(25, 28, 36, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    .glass-card { background: rgba(25, 28, 36, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between p-6">
@@ -17,39 +17,40 @@
       <div class="w-4 h-4 rounded-full bg-emerald-400 animate-pulse"></div>
       <h1 class="text-xl font-bold tracking-wider text-emerald-400">NIR AI : CODE TESTER</h1>
     </div>
-    <div class="text-xs text-gray-400">All 25+ Elite Skills Integrated</div>
+    <div class="text-xs text-gray-400">Real-Time AST & Security Analysis Engine</div>
   </header>
 
   <main class="max-w-6xl w-full mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 my-8">
-    <!-- Metric 1 -->
     <div class="glass-card p-6 rounded-2xl shadow-xl">
-      <h3 class="text-sm text-gray-400">Active AI Agents</h3>
-      <p id="agents-count" class="text-4xl font-bold text-white mt-2">14</p>
-      <span class="text-xs text-emerald-400 mt-2 block">● Orchestration Active</span>
+      <h3 class="text-sm text-gray-400">Active Test Runners</h3>
+      <p id="testers-count" class="text-4xl font-bold text-white mt-2">4</p>
+      <span class="text-xs text-emerald-400 mt-2 block">● Engine Online</span>
     </div>
-    <!-- Metric 2 -->
     <div class="glass-card p-6 rounded-2xl shadow-xl">
-      <h3 class="text-sm text-gray-400">Code Quality Score</h3>
-      <p class="text-4xl font-bold text-emerald-400 mt-2">98.4%</p>
-      <span class="text-xs text-gray-400 mt-2 block">CodeRabbit & Snyk Verified</span>
+      <h3 class="text-sm text-gray-400">Tests Executed</h3>
+      <p id="tests-count" class="text-4xl font-bold text-emerald-400 mt-2">128</p>
+      <span class="text-xs text-gray-400 mt-2 block">Real-Time Compilation</span>
     </div>
-    <!-- Metric 3 -->
     <div class="glass-card p-6 rounded-2xl shadow-xl">
-      <h3 class="text-sm text-gray-400">Active WebSocket Streams</h3>
-      <p id="ws-status" class="text-4xl font-bold text-indigo-400 mt-2">Connected</p>
-      <span id="uptime" class="text-xs text-gray-400 mt-2 block">Uptime: 0s</span>
+      <h3 class="text-sm text-gray-400">Security Vulnerabilities</h3>
+      <p id="vuln-count" class="text-4xl font-bold text-rose-400 mt-2">0</p>
+      <span class="text-xs text-gray-400 mt-2 block">Static AST Analysis</span>
     </div>
   </main>
 
   <section class="max-w-6xl w-full mx-auto glass-card p-8 rounded-2xl shadow-2xl">
-    <h2 class="text-lg font-semibold mb-4 text-emerald-400">Live AI Code Audit & Security Scanner</h2>
-    <textarea id="code-input" rows="4" class="w-full bg-gray-900 border border-gray-750 rounded-xl p-4 text-sm text-gray-200 focus:outline-none focus:border-emerald-500" placeholder="Paste code snippet to audit..."></textarea>
-    <button onclick="runAudit()" class="mt-4 bg-emerald-500 hover:bg-emerald-600 text-gray-950 font-bold px-6 py-3 rounded-xl transition duration-200">Run CodeRabbit + Snyk Audit</button>
-    <pre id="audit-result" class="mt-4 bg-gray-900 p-4 rounded-xl text-xs text-emerald-300 hidden overflow-x-auto"></pre>
+    <h2 class="text-lg font-semibold mb-4 text-emerald-400">Interactive Code Testing & Security Sandbox</h2>
+    <p class="text-xs text-gray-400 mb-4">Paste JavaScript code below to test AST syntax validity, detect hardcoded secrets, and run static security analysis instantly.</p>
+    <textarea id="code-input" rows="6" class="w-full bg-gray-900 border border-gray-750 rounded-xl p-4 text-sm text-gray-200 focus:outline-none focus:border-emerald-500 font-mono" placeholder="function authenticate(user) {
+  const secret = 'my_hardcoded_token_123';
+  return eval(user.query);
+}"></textarea>
+    <button onclick="runTest()" class="mt-4 bg-emerald-500 hover:bg-emerald-600 text-gray-950 font-bold px-6 py-3 rounded-xl transition duration-200">Run AST Syntax & Security Test</button>
+    <pre id="test-result" class="mt-4 bg-gray-900 p-4 rounded-xl text-xs text-emerald-300 hidden overflow-x-auto font-mono"></pre>
   </section>
 
   <footer class="max-w-6xl w-full mx-auto text-center text-xs text-gray-500 border-t border-gray-800 pt-4">
-    Built with NIR AI : CODE TESTER • Powered by all 25+ installed skills & MCP connectors.
+    NIR AI : CODE TESTER • Built for Real Developers
   </footer>
 
   <script>
@@ -57,22 +58,23 @@
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
       if (data.metrics) {
-        document.getElementById('agents-count').innerText = data.metrics.activeAgents;
-        document.getElementById('uptime').innerText = `Uptime: ${data.metrics.uptimeSeconds}s`;
+        document.getElementById('testers-count').innerText = data.metrics.activeTesters;
+        document.getElementById('tests-count').innerText = data.metrics.testsExecutedToday;
+        document.getElementById('vuln-count').innerText = data.metrics.vulnerabilitiesDetected;
       }
     };
 
-    async function runAudit() {
+    async function runTest() {
       const snippet = document.getElementById('code-input').value;
-      const res = await fetch('http://localhost:4000/api/audit', {
+      const res = await fetch('http://localhost:4000/api/test-code', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ codeSnippet: snippet || 'console.log("test");' })
+        body: JSON.stringify({ codeSnippet: snippet })
       });
       const data = await res.json();
-      const pre = document.getElementById('audit-result');
+      const pre = document.getElementById('test-result');
       pre.classList.remove('hidden');
-      pre.innerText = JSON.stringify(data, null, 2);
+      pre.innerText = JSON.stringify(data, data.success ? null : undefined, 2);
     }
   </script>
 </body>
