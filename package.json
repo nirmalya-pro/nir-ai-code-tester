@@ -1,0 +1,17 @@
+{
+  "name": "devpulse-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DevPulse AI - Real-Time Developer Intelligence & Code Quality Hub",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node server/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "ws": "^8.16.0"
+  }
+}
