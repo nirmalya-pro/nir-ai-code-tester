@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DevPulse AI — Real-Time Developer Intelligence Hub</title>
+  <title>NIR AI : CODE TESTER — Real-Time Code Intelligence & Testing Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@300;400;500;700&display=swap');
@@ -12,10 +12,10 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between p-6">
-  <header class="max-w-6xl mx-w-6xl w-full mx-auto flex justify-between items-center py-4 border-b border-gray-800">
+  <header class="max-w-6xl w-full mx-auto flex justify-between items-center py-4 border-b border-gray-800">
     <div class="flex items-center space-x-3">
       <div class="w-4 h-4 rounded-full bg-emerald-400 animate-pulse"></div>
-      <h1 class="text-xl font-bold tracking-wider text-emerald-400">DEVPULSE.AI</h1>
+      <h1 class="text-xl font-bold tracking-wider text-emerald-400">NIR AI : CODE TESTER</h1>
     </div>
     <div class="text-xs text-gray-400">All 25+ Elite Skills Integrated</div>
   </header>
@@ -49,11 +49,10 @@
   </section>
 
   <footer class="max-w-6xl w-full mx-auto text-center text-xs text-gray-500 border-t border-gray-800 pt-4">
-    Built with Hermes Agent • Powered by all 25+ installed skills & MCP connectors.
+    Built with NIR AI : CODE TESTER • Powered by all 25+ installed skills & MCP connectors.
   </footer>
 
   <script>
-    // WebSocket Connection Test
     const ws = new WebSocket(`ws://${window.location.hostname}:4000`);
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
