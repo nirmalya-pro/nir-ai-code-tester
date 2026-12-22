@@ -20,13 +20,25 @@
 
 ---
 
+## 💡 Why NIR AI : CODE TESTER? (How We Compare)
+
+Traditional tools like **ESLint**, **Snyk**, or **SonarQube** are powerful, but they come with heavy baggage for indie developers and solo hackers. Here is how NIR AI is different:
+
+| Feature / Pain Point | Traditional Linters & Scanners (ESLint / Snyk) | NIR AI : CODE TESTER |
+|---|---|---|
+| **Setup & Configuration** | Requires complex `.yaml` files, cloud accounts, and CLI plugins. | **Zero Config:** Instant local startup with no accounts required. |
+| **Speed & Bloat** | Often tied to slow cloud CI/CD pipelines (takes 5–10 mins). | **Sub-millisecond Local AST:** Instantaneous feedback in your browser. |
+| **Actionability** | Throws cryptic error codes and leaves the code rewriting to you. | **Direct Diagnostics:** Pinpoints security sinks and syntax flaws instantly. |
+| **Privacy** | Often sends repository code to third-party cloud servers. | **100% Local-First:** Your code never leaves your machine. |
+
+---
+
 ## ✨ Key Features
 
 - **⚡ Real-Time AST Syntax Parsing:** Instantly compiles and validates JavaScript/TypeScript code snippets inside a secure Node.js VM sandbox to catch syntax errors immediately.
 - **🛡️ Advanced Security Static Analysis:** Automatically flags dangerous execution sinks (`eval()`), hardcoded credentials, API keys, and process execution risks before code ever hits production.
 - **📡 Live WebSocket Telemetry:** Streams real-time active test runner statistics, uptime, and system health directly to the browser interface.
 - **🎨 Glassmorphic Developer UI:** Built with Tailwind CSS and Red Hat Mono typography for a sleek, distraction-free testing environment.
-- **🔄 Auto-Remediation Workflow:** Designed to bridge the gap between error detection and code refactoring.
 
 ---
 
