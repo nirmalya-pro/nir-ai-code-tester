@@ -1,9 +1,9 @@
 {
-  "name": "devpulse-ai",
+  "name": "nir-ai-code-tester",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "DevPulse AI - Real-Time Developer Intelligence & Code Quality Hub",
+  "description": "NIR AI : CODE TESTER - Real-Time Code Intelligence & Testing Hub",
   "scripts": {
     "start": "node server/server.js",
     "dev": "node server/server.js"

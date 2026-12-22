@@ -21,7 +21,6 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../public')));
 
-// Security & Audit Simulation middleware
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
@@ -29,7 +28,6 @@ app.use((req, res, next) => {
   next();
 });
 
-// Mock Database & Telemetry State
 let systemMetrics = {
   activeAgents: 14,
   codeQualityScore: 98.4,
@@ -46,7 +44,7 @@ setInterval(() => {
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'healthy',
-    service: 'DevPulse AI Intelligence Hub',
+    service: 'NIR AI : CODE TESTER',
     skillsIntegrated: [
       'ai-agent-orchestration', 'ai-code-reviewer', 'ai-security-scanner',
       'api-design', 'database-optimization', 'error-handling-resilience',
@@ -81,7 +79,7 @@ wss.on('connection', (ws) => {
   systemMetrics.activeWebSockets++;
   console.log('[WebSocket] Client connected. Active:', systemMetrics.activeWebSockets);
 
-  ws.send(JSON.stringify({ type: 'WELCOME', message: 'Connected to DevPulse AI Real-Time Stream', metrics: systemMetrics }));
+  ws.send(JSON.stringify({ type: 'WELCOME', message: 'Connected to NIR AI : CODE TESTER Real-Time Stream', metrics: systemMetrics }));
 
   const interval = setInterval(() => {
     if (ws.readyState === ws.OPEN) {
@@ -97,6 +95,6 @@ wss.on('connection', (ws) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`[DevPulse AI Server] Running on http://localhost:${PORT}`);
+  console.log(`[NIR AI Server] Running on http://localhost:${PORT}`);
   console.log(`[WebSocket Server] Active on ws://localhost:${PORT}`);
 });
