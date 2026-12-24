@@ -6,7 +6,8 @@
   "description": "NIR AI : CODE TESTER - Real-Time Code Intelligence & Testing Hub",
   "scripts": {
     "start": "node server/server.js",
-    "dev": "node server/server.js"
+    "dev": "node server/server.js",
+    "test": "node server/test.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
