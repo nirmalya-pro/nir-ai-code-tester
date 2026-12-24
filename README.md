@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,24,30&height=220&section=header&text=NIR%20AI%20:%20CODE%20TESTER&fontSize=42&fontColor=34d399&animation=fadeIn&fontAlignY=38&desc=Enterprise-Grade%20Real-Time%20AST%20Code%20Intelligence%20&%20Security%20Engine&descSize=16&descColor=9ca3af" alt="NIR AI Header" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,24,30&height=220&section=header&text=NIR%20AI%20%3A%20CODE%20TESTER&fontSize=36&fontColor=34d399&animation=fadeIn&fontAlignY=38&desc=Enterprise-Grade%20Real-Time%20AST%20Code%20Intelligence%20%26%20Security%20Engine&descSize=14&descColor=9ca3af" alt="NIR AI Header" />
 
 <p align="center">
   <a href="https://github.com/nirmalya-pro/nir-ai-code-tester"><img src="https://img.shields.io/badge/Status-Production%20Ready-34d399?style=for-the-badge&logo=codeforces&logoColor=0f1117" alt="Status"></a>
@@ -20,8 +20,8 @@
 - [📖 Introduction & Philosophy ("The Why")](#-introduction--philosophy-the-why)
 - [💡 Why NIR AI : CODE TESTER? (Competitive Edge)](#-why-nir-ai--code-tester-competitive-edge)
 - [✨ Key Features & Capabilities](#-key-features--capabilities)
-- [📁 Project Directory Structure & Source Code Map](#-project-directory-structure--source-code-map)
-- [🏗️ Architectural Design & Invariants](#️-architectural-design--invariants)
+- [📁 Project Directory Structure & Code Map](#-project-directory-structure--code-map)
+- [🏗️ Architectural Design & System Invariants](#️-architectural-design--system-invariants)
 - [📊 System Workflow & Sequence Diagrams](#-system-workflow--sequence-diagrams)
 - [🚀 Installation, Setup & Environment Configuration](#-installation-setup--environment-configuration)
 - [⚙️ Configuration Reference & Environment Variables](#️-configuration-reference--environment-variables)
@@ -63,7 +63,7 @@ Modern development moves at a blistering pace, yet developers are continually sl
 
 ---
 
-## 📁 Project Directory Structure & Source Code Map
+## 📁 Project Directory Structure & Code Map
 
 ```
 nir-ai-code-tester/
@@ -140,7 +140,7 @@ Open your browser and navigate to **`http://localhost:4000`**.
 
 ## ⚙️ Configuration Reference & Environment Variables
 
-| Variable | Type | Default | Description |
+| Environment Variable | Type | Default | Description |
 |---|---|---|---|
 | `PORT` | Integer | `4000` | Port on which the Express server and WebSocket daemon listen. |
 | `NODE_ENV` | String | `development` | Runtime environment mode (`development` or `production`). |
@@ -247,4 +247,4 @@ Contributions are always welcome! Please follow these steps:
 ## 🛡️ License & Acknowledgements
 
 Distributed under the **MIT License**. See `LICENSE` for more information.
-Inspired by elite open-source documentation standards worldwide.
+Inspired by elite open-source documentation standards.
