@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,24,30&height=220&section=header&text=NIR%20AI%20%3A%20CODE%20TESTER&fontSize=36&fontColor=34d399&animation=fadeIn&fontAlignY=38&desc=Enterprise-Grade%20Real-Time%20AST%20Code%20Intelligence%20%26%20Security%20Engine&descSize=14&descColor=9ca3af" alt="NIR AI Header" />
+<img src="https://capsule-render.vercel.app/api?type=waving&amp;color=gradient&amp;customColorList=6,11,24,30&amp;height=220&amp;section=header&amp;text=NIR%20AI%20%3A%20CODE%20TESTER&amp;fontSize=36&amp;fontColor=34d399&amp;animation=fadeIn&amp;fontAlignY=38&amp;desc=Enterprise-Grade%20Real-Time%20AST%20Code%20Intelligence%20%26%20Security%20Engine&amp;descSize=14&amp;descColor=9ca3af" alt="NIR AI Header" />
 
 <p align="center">
   <a href="https://github.com/nirmalya-pro/nir-ai-code-tester"><img src="https://img.shields.io/badge/Status-Production%20Ready-34d399?style=for-the-badge&logo=codeforces&logoColor=0f1117" alt="Status"></a>
