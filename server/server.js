@@ -7,6 +7,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
 import vm from 'vm';
+import { calculateCodeMetrics } from './utils/metrics.js';
+import { normalizeCodeSnippet, detectCodeBlockType } from './utils/formatter.js';
 
 dotenv.config();
 
@@ -53,10 +55,12 @@ app.get('/api/health', (req, res) => {
 
 // Real Code Testing & Security Analysis Engine
 app.post('/api/test-code', (req, res) => {
-  const { codeSnippet } = req.body;
-  if (!codeSnippet) {
+  const { codeSnippet: rawSnippet } = req.body;
+  if (!rawSnippet) {
     return res.status(400).json({ error: 'codeSnippet is required.' });
   }
+
+  const codeSnippet = normalizeCodeSnippet(rawSnippet);
 
   systemMetrics.testsExecutedToday++;
   const startTime = performance.now();
@@ -87,9 +91,10 @@ app.post('/api/test-code', (req, res) => {
     securityWarnings.push('WARNING: System process execution detected. Ensure input is sanitized.');
   }
 
-  // 3. Code Metrics
-  const lines = codeSnippet.split('\n').length;
-  const characterCount = codeSnippet.length;
+  // 3. Code Metrics & Formatter Utilities
+  const metricsResult = calculateCodeMetrics(codeSnippet);
+  const codeBlockType = detectCodeBlockType(codeSnippet);
+
   const hasAsync = codeSnippet.includes('async') || codeSnippet.includes('Promise');
   const hasTests = codeSnippet.includes('expect(') || codeSnippet.includes('assert(') || codeSnippet.includes('test(');
 
@@ -102,9 +107,11 @@ app.post('/api/test-code', (req, res) => {
       syntaxValid,
       syntaxError,
       securityWarnings,
+      codeBlockType,
       metrics: {
-        linesOfCode: lines,
-        characterCount,
+        linesOfCode: metricsResult.lines,
+        characterCount: metricsResult.chars,
+        complexityScore: metricsResult.complexityScore,
         hasAsyncPatterns: hasAsync,
         containsTestAssertions: hasTests,
         executionTimeMs: parseFloat(executionTimeMs)
