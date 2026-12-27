@@ -9,6 +9,7 @@ import fs from 'fs';
 import vm from 'vm';
 import { calculateCodeMetrics } from './utils/metrics.js';
 import { normalizeCodeSnippet, detectCodeBlockType } from './utils/formatter.js';
+import { logInfo, logError } from './utils/logger.js';
 
 dotenv.config();
 
@@ -33,7 +34,7 @@ app.use((req, res, next) => {
 });
 
 let systemMetrics = {
-  activeTesters: 4,
+  activeTesters: 0,
   testsExecutedToday: 128,
   vulnerabilitiesDetected: 0,
   activeWebSockets: 0,
@@ -55,74 +56,81 @@ app.get('/api/health', (req, res) => {
 
 // Real Code Testing & Security Analysis Engine
 app.post('/api/test-code', (req, res) => {
-  const { codeSnippet: rawSnippet } = req.body;
-  if (!rawSnippet) {
-    return res.status(400).json({ error: 'codeSnippet is required.' });
-  }
-
-  const codeSnippet = normalizeCodeSnippet(rawSnippet);
-
-  systemMetrics.testsExecutedToday++;
-  const startTime = performance.now();
-
-  let syntaxValid = true;
-  let syntaxError = null;
-  let securityWarnings = [];
-  let executionOutput = null;
-
-  // 1. Real Syntax / AST Check via Node VM
   try {
-    new vm.Script(codeSnippet);
-  } catch (err) {
-    syntaxValid = false;
-    syntaxError = err.message;
-  }
-
-  // 2. Security Static Analysis (Detect dangerous patterns)
-  if (codeSnippet.includes('eval(')) {
-    securityWarnings.push('CRITICAL: Usage of eval() detected. Potential remote code execution risk.');
-    systemMetrics.vulnerabilitiesDetected++;
-  }
-  if (codeSnippet.includes('password') || codeSnippet.includes('secret') || codeSnippet.includes('api_key')) {
-    securityWarnings.push('WARNING: Hardcoded secret or credential pattern detected.');
-    systemMetrics.vulnerabilitiesDetected++;
-  }
-  if (codeSnippet.includes('child_process') || codeSnippet.includes('exec(')) {
-    securityWarnings.push('WARNING: System process execution detected. Ensure input is sanitized.');
-  }
-
-  // 3. Code Metrics & Formatter Utilities
-  const metricsResult = calculateCodeMetrics(codeSnippet);
-  const codeBlockType = detectCodeBlockType(codeSnippet);
-
-  const hasAsync = codeSnippet.includes('async') || codeSnippet.includes('Promise');
-  const hasTests = codeSnippet.includes('expect(') || codeSnippet.includes('assert(') || codeSnippet.includes('test(');
-
-  const endTime = performance.now();
-  const executionTimeMs = (endTime - startTime).toFixed(2);
-
-  res.json({
-    success: true,
-    analysis: {
-      syntaxValid,
-      syntaxError,
-      securityWarnings,
-      codeBlockType,
-      metrics: {
-        linesOfCode: metricsResult.lines,
-        characterCount: metricsResult.chars,
-        complexityScore: metricsResult.complexityScore,
-        hasAsyncPatterns: hasAsync,
-        containsTestAssertions: hasTests,
-        executionTimeMs: parseFloat(executionTimeMs)
-      },
-      verdict: syntaxValid && securityWarnings.length === 0 ? 'PASSED (Production Ready)' : 'REVIEW REQUIRED'
+    const { codeSnippet: rawSnippet } = req.body;
+    if (!rawSnippet) {
+      return res.status(400).json({ error: 'codeSnippet is required.' });
     }
-  });
+
+    const codeSnippet = normalizeCodeSnippet(rawSnippet);
+
+    systemMetrics.testsExecutedToday++;
+    logInfo(`Executed code test analysis (length: ${codeSnippet.length} chars)`);
+    const startTime = performance.now();
+
+    let syntaxValid = true;
+    let syntaxError = null;
+    let securityWarnings = [];
+    let executionOutput = null;
+
+    // 1. Real Syntax / AST Check via Node VM
+    try {
+      new vm.Script(codeSnippet);
+    } catch (err) {
+      syntaxValid = false;
+      syntaxError = err.message;
+    }
+
+    // 2. Security Static Analysis (Detect dangerous patterns)
+    if (codeSnippet.includes('eval(')) {
+      securityWarnings.push('CRITICAL: Usage of eval() detected. Potential remote code execution risk.');
+      systemMetrics.vulnerabilitiesDetected++;
+    }
+    if (codeSnippet.includes('password') || codeSnippet.includes('secret') || codeSnippet.includes('api_key')) {
+      securityWarnings.push('WARNING: Hardcoded secret or credential pattern detected.');
+      systemMetrics.vulnerabilitiesDetected++;
+    }
+    if (codeSnippet.includes('child_process') || codeSnippet.includes('exec(')) {
+      securityWarnings.push('WARNING: System process execution detected. Ensure input is sanitized.');
+    }
+
+    // 3. Code Metrics & Formatter Utilities
+    const metricsResult = calculateCodeMetrics(codeSnippet);
+    const codeBlockType = detectCodeBlockType(codeSnippet);
+
+    const hasAsync = codeSnippet.includes('async') || codeSnippet.includes('Promise');
+    const hasTests = codeSnippet.includes('expect(') || codeSnippet.includes('assert(') || codeSnippet.includes('test(');
+
+    const endTime = performance.now();
+    const executionTimeMs = (endTime - startTime).toFixed(2);
+
+    res.json({
+      success: true,
+      analysis: {
+        syntaxValid,
+        syntaxError,
+        securityWarnings,
+        codeBlockType,
+        metrics: {
+          linesOfCode: metricsResult.lines,
+          characterCount: metricsResult.chars,
+          complexityScore: metricsResult.complexityScore,
+          hasAsyncPatterns: hasAsync,
+          containsTestAssertions: hasTests,
+          executionTimeMs: parseFloat(executionTimeMs)
+        },
+        verdict: syntaxValid && securityWarnings.length === 0 ? 'PASSED (Production Ready)' : 'REVIEW REQUIRED'
+      }
+    });
+  } catch (err) {
+    logError('Error processing /api/test-code request', err);
+    res.status(500).json({ success: false, error: 'Internal server error during code analysis.' });
+  }
 });
 
 wss.on('connection', (ws) => {
   systemMetrics.activeWebSockets++;
+  systemMetrics.activeTesters++;
   ws.send(JSON.stringify({ type: 'WELCOME', message: 'Connected to NIR AI Real-Time Stream', metrics: systemMetrics }));
 
   const interval = setInterval(() => {
@@ -133,10 +141,11 @@ wss.on('connection', (ws) => {
 
   ws.on('close', () => {
     systemMetrics.activeWebSockets--;
+    systemMetrics.activeTesters--;
     clearInterval(interval);
   });
 });
 
 server.listen(PORT, () => {
-  console.log(`[NIR AI Server] Running on http://localhost:${PORT}`);
+  logInfo(`[NIR AI Server] Running on http://localhost:${PORT}`);
 });
