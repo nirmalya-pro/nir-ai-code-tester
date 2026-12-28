@@ -146,6 +146,11 @@ wss.on('connection', (ws) => {
   });
 });
 
-server.listen(PORT, () => {
-  logInfo(`[NIR AI Server] Running on http://localhost:${PORT}`);
-});
+export { app, server };
+
+const isMainModule = process.argv[1] && import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}`;
+if (isMainModule) {
+  server.listen(PORT, () => {
+    logInfo(`[NIR AI Server] Running on http://localhost:${PORT}`);
+  });
+}
