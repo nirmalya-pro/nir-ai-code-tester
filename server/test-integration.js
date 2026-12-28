@@ -1,0 +1,70 @@
+import assert from 'assert';
+import { server } from './server.js';
+
+console.log('[Test Suite] Running end-to-end integration tests...');
+
+server.listen(0, async () => {
+  const port = server.address().port;
+  const baseUrl = `http://localhost:${port}`;
+
+  try {
+    // 1. GET /api/health
+    const healthRes = await fetch(`${baseUrl}/api/health`);
+    assert.strictEqual(healthRes.ok, true, 'Health check should return 200 OK');
+    const healthData = await healthRes.json();
+    assert.strictEqual(healthData.status, 'healthy', 'Status should be healthy');
+    assert.ok(healthData.metrics, 'Metrics object should be present');
+
+    // 2. POST /api/test-code (Valid snippet)
+    const validRes = await fetch(`${baseUrl}/api/test-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codeSnippet: 'function add(a, b) { return a + b; }' })
+    });
+    assert.strictEqual(validRes.ok, true, 'Valid code test should return 200 OK');
+    const validData = await validRes.json();
+    assert.strictEqual(validData.success, true, 'Success should be true');
+    assert.strictEqual(validData.analysis.syntaxValid, true, 'Syntax should be valid');
+
+    // 3. POST /api/test-code (Invalid syntax snippet)
+    const invalidRes = await fetch(`${baseUrl}/api/test-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codeSnippet: 'function broken({ { return; }' })
+    });
+    assert.strictEqual(invalidRes.ok, true, 'API should respond 200 even on syntax error with analysis details');
+    const invalidData = await invalidRes.json();
+    assert.strictEqual(invalidData.analysis.syntaxValid, false, 'Syntax should be invalid');
+    assert.ok(typeof invalidData.analysis.syntaxError === 'string' && invalidData.analysis.syntaxError.length > 0, 'Syntax error message should be present');
+
+    // 4. POST /api/test-code (Insecure code with real eval)
+    const insecureRes = await fetch(`${baseUrl}/api/test-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codeSnippet: 'const x = eval("2 + 2");' })
+    });
+    const insecureData = await insecureRes.json();
+    const hasEvalWarning = insecureData.analysis.securityWarnings.some(w => w.includes('eval()'));
+    assert.strictEqual(hasEvalWarning, true, 'Security warnings should detect real eval()');
+
+    // 5. POST /api/test-code (Missing codeSnippet -> 400 Bad Request)
+    const missingRes = await fetch(`${baseUrl}/api/test-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({})
+    });
+    assert.strictEqual(missingRes.status, 400, 'Missing codeSnippet should return 400 Bad Request');
+    const missingData = await missingRes.json();
+    assert.ok(missingData.error, 'Error message should be present');
+
+    console.log('[Test Suite] All integration tests passed successfully!');
+    server.close(() => {
+      process.exit(0);
+    });
+  } catch (err) {
+    console.error('[Test Suite] Integration test failed:', err);
+    server.close(() => {
+      process.exit(1);
+    });
+  }
+});
