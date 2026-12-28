@@ -14,6 +14,7 @@ server.listen(0, async () => {
     const healthData = await healthRes.json();
     assert.strictEqual(healthData.status, 'healthy', 'Status should be healthy');
     assert.ok(healthData.metrics, 'Metrics object should be present');
+    assert.strictEqual(healthData.metrics.testsExecutedToday, 0, 'testsExecutedToday should start at 0');
 
     // 2. POST /api/test-code (Valid snippet)
     const validRes = await fetch(`${baseUrl}/api/test-code`, {
@@ -56,6 +57,15 @@ server.listen(0, async () => {
     assert.strictEqual(missingRes.status, 400, 'Missing codeSnippet should return 400 Bad Request');
     const missingData = await missingRes.json();
     assert.ok(missingData.error, 'Error message should be present');
+
+    // 6. POST /api/test-code (False-positive check: eval inside comment)
+    const commentedEvalRes = await fetch(`${baseUrl}/api/test-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codeSnippet: '// avoid eval() in user code\nfunction add(a,b){return a+b;}' })
+    });
+    const commentedEvalData = await commentedEvalRes.json();
+    assert.strictEqual(commentedEvalData.analysis.securityWarnings.length, 0, 'Commented-out eval() should not trigger security warnings');
 
     console.log('[Test Suite] All integration tests passed successfully!');
     server.close(() => {

@@ -35,7 +35,7 @@ app.use((req, res, next) => {
 
 let systemMetrics = {
   activeTesters: 0,
-  testsExecutedToday: 128,
+  testsExecutedToday: 0,
   vulnerabilitiesDetected: 0,
   activeWebSockets: 0,
   uptimeSeconds: 0
@@ -82,15 +82,25 @@ app.post('/api/test-code', (req, res) => {
     }
 
     // 2. Security Static Analysis (Detect dangerous patterns)
-    if (codeSnippet.includes('eval(')) {
+    // Strip single-line comments to avoid false-positive warnings from commented-out code
+    // (Note: simple line-by-line stripping, not bulletproof for strings containing //)
+    const codeForSecurity = codeSnippet
+      .split('\n')
+      .map(line => {
+        const commentIndex = line.indexOf('//');
+        return commentIndex !== -1 ? line.substring(0, commentIndex) : line;
+      })
+      .join('\n');
+
+    if (codeForSecurity.includes('eval(')) {
       securityWarnings.push('CRITICAL: Usage of eval() detected. Potential remote code execution risk.');
       systemMetrics.vulnerabilitiesDetected++;
     }
-    if (codeSnippet.includes('password') || codeSnippet.includes('secret') || codeSnippet.includes('api_key')) {
+    if (codeForSecurity.includes('password') || codeForSecurity.includes('secret') || codeForSecurity.includes('api_key')) {
       securityWarnings.push('WARNING: Hardcoded secret or credential pattern detected.');
       systemMetrics.vulnerabilitiesDetected++;
     }
-    if (codeSnippet.includes('child_process') || codeSnippet.includes('exec(')) {
+    if (codeForSecurity.includes('child_process') || codeForSecurity.includes('exec(')) {
       securityWarnings.push('WARNING: System process execution detected. Ensure input is sanitized.');
     }
 
