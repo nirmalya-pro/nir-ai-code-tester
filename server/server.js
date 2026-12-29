@@ -96,7 +96,8 @@ app.post('/api/test-code', (req, res) => {
       securityWarnings.push('CRITICAL: Usage of eval() detected. Potential remote code execution risk.');
       systemMetrics.vulnerabilitiesDetected++;
     }
-    if (codeForSecurity.includes('password') || codeForSecurity.includes('secret') || codeForSecurity.includes('api_key')) {
+    const hardcodedSecretPattern = /\b(password|secret|api_key)\s*[:=]\s*['"][^'"]+['"]/i;
+    if (hardcodedSecretPattern.test(codeForSecurity)) {
       securityWarnings.push('WARNING: Hardcoded secret or credential pattern detected.');
       systemMetrics.vulnerabilitiesDetected++;
     }

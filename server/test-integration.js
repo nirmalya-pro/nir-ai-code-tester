@@ -67,6 +67,26 @@ server.listen(0, async () => {
     const commentedEvalData = await commentedEvalRes.json();
     assert.strictEqual(commentedEvalData.analysis.securityWarnings.length, 0, 'Commented-out eval() should not trigger security warnings');
 
+    // 7. POST /api/test-code (False-positive check: benign reference like document.getElementById('password'))
+    const benignPasswordRes = await fetch(`${baseUrl}/api/test-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codeSnippet: "const pwd = document.getElementById('password').value;" })
+    });
+    const benignPasswordData = await benignPasswordRes.json();
+    const hasBenignWarning = benignPasswordData.analysis.securityWarnings.some(w => w.includes('Hardcoded secret'));
+    assert.strictEqual(hasBenignWarning, false, 'Benign reference to password should not trigger hardcoded secret warning');
+
+    // 8. POST /api/test-code (True-positive check: hardcoded secret assignment)
+    const secretAssignmentRes = await fetch(`${baseUrl}/api/test-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codeSnippet: 'const password = "hunter2";' })
+    });
+    const secretAssignmentData = await secretAssignmentRes.json();
+    const hasSecretWarning = secretAssignmentData.analysis.securityWarnings.some(w => w.includes('Hardcoded secret'));
+    assert.strictEqual(hasSecretWarning, true, 'Hardcoded secret assignment should trigger warning');
+
     console.log('[Test Suite] All integration tests passed successfully!');
     server.close(() => {
       process.exit(0);
