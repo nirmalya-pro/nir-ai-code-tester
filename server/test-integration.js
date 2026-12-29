@@ -87,6 +87,15 @@ server.listen(0, async () => {
     const hasSecretWarning = secretAssignmentData.analysis.securityWarnings.some(w => w.includes('Hardcoded secret'));
     assert.strictEqual(hasSecretWarning, true, 'Hardcoded secret assignment should trigger warning');
 
+    // 9. POST /api/test-code (> 200kb payload -> 413 Payload Too Large)
+    const largeSnippet = 'x'.repeat(250 * 1024);
+    const largePayloadRes = await fetch(`${baseUrl}/api/test-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codeSnippet: largeSnippet })
+    });
+    assert.strictEqual(largePayloadRes.status, 413, 'Payload exceeding 200kb should return 413 Payload Too Large');
+
     console.log('[Test Suite] All integration tests passed successfully!');
     server.close(() => {
       process.exit(0);
