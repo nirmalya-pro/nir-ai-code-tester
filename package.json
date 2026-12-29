@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node server/server.js",
     "dev": "node server/server.js",
-    "test": "node server/test.js && node server/test-health.js && node server/test-formatter.js && node server/test-metrics.js && node server/test-integration.js"
+    "test": "node server/test.js && node server/test-health.js && node server/test-formatter.js && node server/test-metrics.js && node server/test-integration.js && node server/test-websocket.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
