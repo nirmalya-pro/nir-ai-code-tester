@@ -1,6 +1,6 @@
 {
   "name": "nir-ai-code-tester",
-  "version": "1.1.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "description": "NIR AI : CODE TESTER - Real-Time Code Intelligence & Testing Hub",
@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node server/server.js",
     "dev": "node server/server.js",
-    "test": "node server/test.js && node server/test-health.js && node server/test-formatter.js && node server/test-metrics.js && node server/test-integration.js && node server/test-websocket.js"
+    "test": "node server/test.js && node server/test-health.js && node server/test-api.js && node server/test-streak.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
