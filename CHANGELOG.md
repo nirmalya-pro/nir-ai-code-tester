@@ -1,7 +1,7 @@
 # Changelog
 
-## v1.2.0 (Current Release)
-- **Telemetry:** Added request timing and response status telemetry middleware.
-- **Error Handling:** Standardized API error response formatting across all endpoints.
-- **Testing:** Expanded unit test coverage for API helper utilities.
-- **Security:** Hardened HTTP response headers against XSS and sniffing attacks.
+## v1.3.0 (Current Release)
+- **Health Monitoring:** Added real-time system health checks and memory usage diagnostics.
+- **Rate Limiting:** Implemented robust IP-based rate limiting protection middleware.
+- **Testing:** Expanded test suite with dedicated streak verification checks.
+- **Stability:** Enhanced overall backend reliability.
